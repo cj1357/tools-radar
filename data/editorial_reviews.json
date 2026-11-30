@@ -49788,5 +49788,209 @@
     "tool_id": "airoom",
     "model_used": "google/gemini-3.5-flash-lite",
     "generated_at": "2026-11-29T06:29:50.613288+00:00"
+  },
+  "poptin-mcp": {
+    "article_title": "Poptin MCP Analysis: Streamable HTTP, OAuth Security, and Conversational Marketing Automation",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "Poptin MCP provides a clean, official remote MCP bridge—letting marketers manage popups, segments, and email campaigns via OAuth inside Claude, ChatGPT, or Cursor.",
+    "chapters": [
+      {
+        "id": "conversational-marketing-ops",
+        "number": "01",
+        "title": "Bringing Lead Capture & Email Ops Into AI Assistants",
+        "content": "Marketers routinely bounce between analytics dashboards, popup editors, and email campaign builders just to answer simple questions like which exit-intent popup converted best or to draft a quick follow-up newsletter. Poptin MCP exposes those core marketing workflows directly to MCP-enabled assistants—spanning Claude, ChatGPT, Cursor, VS Code, Windsurf, and Codex—so teams can inspect conversion metrics and prepare campaigns conversationally."
+      },
+      {
+        "id": "streamable-http-oauth-architecture",
+        "number": "02",
+        "title": "Remote Architecture: Streamable HTTP Transport and OAuth 2.0",
+        "content": "Rather than asking non-technical marketers to install local stdio binaries or paste long-lived API keys into JSON configs, Poptin operates a remote MCP server over Streamable HTTP authenticated via OAuth. Clients connect using the official endpoint documented at `developers.poptin.com/docs/mcp`, while the MIT-licensed `Poptin-LTD/Poptin-MCP` GitHub repository provides client setup guides and documentation."
+      },
+      {
+        "id": "campaign-review-and-segmentation",
+        "number": "03",
+        "title": "Human-Reviewed Campaigns, Segmentation, and Plan Availability",
+        "content": "Within the MCP session, assistants can draft email campaigns using existing templates or custom HTML, preview target segments based on contact properties and subscription status, send test emails, create coupon codes, and review popup or form results before a human confirms sending or scheduling. Poptin includes MCP support on both its Free and Growth plans, with exact capabilities governed by the connected account and client."
+      },
+      {
+        "id": "operational-verdict-poptin-mcp",
+        "number": "04",
+        "title": "Operational Verdict: Frictionless Remote MCP for Existing Poptin Users",
+        "content": "For growth teams already using Poptin for popups, forms, and email marketing, Poptin MCP is a zero-friction productivity upgrade. OAuth-secured remote connectivity removes local setup headaches while keeping campaign review and confirmation safely in human hands."
+      }
+    ],
+    "tool_id": "poptin-mcp",
+    "model_used": "editorial-team",
+    "generated_at": "2026-11-30T10:22:00.000000+00:00"
+  },
+  "csv-change-report": {
+    "article_title": "CSV Change Report Overview: Key-Matched Offline Python Diffs Without Spreadsheet Pitfalls",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "CSV Change Report delivers a focused offline Python 3 diff workflow—matching rows by SKU or ID and preserving leading zeros so inventory audits stay reliable.",
+    "chapters": [
+      {
+        "id": "spreadsheet-diff-pitfalls",
+        "number": "01",
+        "title": "Why Line-by-Line Diffs and Spreadsheets Fail on Exported CSVs",
+        "content": "Comparing two exported inventory or customer CSVs in plain `diff` or Excel frequently turns simple updates into noisy messes: reordered rows generate hundreds of false edits, and spreadsheet auto-formatting silently strips leading zeros from SKUs or IDs. CSV Change Report solves this narrow problem by matching rows strictly on a stable key such as SKU, customer ID, or record number."
+      },
+      {
+        "id": "offline-python-standard-lib",
+        "number": "02",
+        "title": "Zero-Dependency Offline Execution & Pre-Report Key Validation",
+        "content": "Packaged as a standalone Python 3 script requiring zero third-party libraries, the tool executes entirely on the user's local machine—keeping source CSVs untouched and confidential data off third-party web converters. Before writing a report, it validates matching column headers across comma-separated UTF-8 files and flags blank or duplicate keys that would otherwise corrupt reconciliation."
+      },
+      {
+        "id": "csv-html-output-and-pricing",
+        "number": "03",
+        "title": "Actionable CSV/HTML Reports and Commercial Packaging",
+        "content": "Version 1.1 outputs either a structured CSV or a readable HTML report listing one row per change alongside exact old and new cell values, added rows, and removed rows. Prospective buyers can test a free browser demo on small snapshots and inspect the worked inventory example prior to purchasing the US$12 one-time Gumroad bundle."
+      },
+      {
+        "id": "operational-verdict-csv-diff",
+        "number": "04",
+        "title": "Operational Verdict: Clean, Repeatable Audits for Ops and Analysts",
+        "content": "For operations managers, store owners, and analysts who regularly compare CSV snapshots by ID, CSV Change Report provides a reliable, zero-dependency local utility that eliminates manual VLOOKUP or fragile spreadsheet macros."
+      }
+    ],
+    "tool_id": "csv-change-report",
+    "model_used": "editorial-team",
+    "generated_at": "2026-11-30T10:22:00.000000+00:00"
+  },
+  "trustip-ip-blacklist-checker": {
+    "article_title": "TrustIP IP Blacklist Checker Overview: Per-DNSBL Transparency for Mail Server Troubleshooting",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "TrustIP IP Blacklist Checker gives self-hosted mail operators clear per-DNSBL answers—separating genuine clean checks from 'query failed' timeouts.",
+    "chapters": [
+      {
+        "id": "smtp-bounce-diagnostics",
+        "number": "01",
+        "title": "Diagnosing SMTP Rejections on Self-Hosted Mail Servers",
+        "content": "When a self-hosted mail server or freshly provisioned VPS encounters an SMTP bounce citing a public blocklist, operators need fast confirmation of which DNSBL flagged their sending IPv4 address. TrustIP IP Blacklist Checker provides a direct, no-signup browser lookup built around the exact IPv4 address extracted from bounce logs."
+      },
+      {
+        "id": "distinguishing-failed-queries",
+        "number": "02",
+        "title": "Why Separating 'Not Listed' From 'Query Failed' Matters",
+        "content": "Many generic blacklist checkers hide DNS timeouts behind a green checkmark, misleading admins into thinking an IP is clear when a query actually failed. TrustIP displays each public email blocklist's response independently—explicitly labeling `listed`, `not listed`, or `query failed` so operators know exactly which lists hit and which checks need retrying."
+      },
+      {
+        "id": "holistic-deliverability-context",
+        "number": "03",
+        "title": "PTR Records, Delisting Steps, and Companion IP Tools",
+        "content": "Alongside live JavaScript-powered DNSBL queries, the page links directly to TrustIP's IP Lookup (ASN and network operator), Proxy Checker, PTR record verification instructions, and blocklist removal guides—reminding operators that inbox delivery also depends on domain reputation and authentication."
+      },
+      {
+        "id": "operational-verdict-trustip",
+        "number": "04",
+        "title": "Operational Verdict: Dependable Free Bookmark for DevOps & Sysadmins",
+        "content": "Free, instant, and refreshingly honest about query failures and IPv4-only scope, TrustIP IP Blacklist Checker is a practical diagnostic bookmark for anyone maintaining self-hosted email infrastructure."
+      }
+    ],
+    "tool_id": "trustip-ip-blacklist-checker",
+    "model_used": "editorial-team",
+    "generated_at": "2026-11-30T10:22:00.000000+00:00"
+  },
+  "datasimula": {
+    "article_title": "DataSimula Overview: Pairwise Fixtures, Negative API Payloads, and Multi-Format Test Synthesis",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "DataSimula elevates browser test-data generation beyond dummy rows by producing invalid API fixtures with expected failure paths, pairwise combinations, and linked SQLite SQL.",
+    "chapters": [
+      {
+        "id": "beyond-random-mock-rows",
+        "number": "01",
+        "title": "The Test-Fixture Gap: Why Random Mock Data Misses Edge Cases",
+        "content": "Standard mock data generators excel at producing random names and emails, yet fall short when backend engineers need repeatable API request logs, linked relational tables, or edge-case payloads to verify schema validation errors. DataSimula targets these engineering workflows directly inside the browser."
+      },
+      {
+        "id": "negative-cases-and-pairwise",
+        "number": "02",
+        "title": "JSON Schema Negative Payloads and Pairwise Matrix Coverage",
+        "content": "Given a JSON Schema or dataset description, DataSimula synthesizes both valid API request bodies and deliberately invalid examples annotated with their expected failure and field path. Furthermore, it applies pairwise coverage across Boolean and enum combinations—helping QA and API teams test complex option matrices efficiently."
+      },
+      {
+        "id": "linked-tables-and-export-formats",
+        "number": "03",
+        "title": "Linked Tables, Domain Templates, and SQLite/JSONL Exports",
+        "content": "Beyond custom schemas, DataSimula ships ready-made starting templates covering webhook retries, idempotency checks, CI builds, payment lifecycles, and database queries. Datasets support linked tables and export directly to CSV, JSON, JSONL, or SQLite SQL—currently offered free for a limited time in the hosted browser tool."
+      },
+      {
+        "id": "operational-verdict-datasimula",
+        "number": "04",
+        "title": "Operational Verdict: High-Utility Fixture Prototyping for Backend & QA",
+        "content": "While long-term pricing after the limited-time free window remains to be seen, DataSimula's combination of negative API examples, pairwise coverage, and SQLite SQL output makes it immediately valuable for seeding integration tests."
+      }
+    ],
+    "tool_id": "datasimula",
+    "model_used": "editorial-team",
+    "generated_at": "2026-11-30T10:22:00.000000+00:00"
+  },
+  "agent-barn": {
+    "article_title": "Agent Barn Architecture: Pod-Isolated Kubernetes Control Plane for Chat-Native AI Coworkers",
+    "reading_time": "5 min read",
+    "editorial_verdict_callout": "Agent Barn combines chat-native Slack/Teams UX with serious Kubernetes engineering—isolating each AI agent in its own pod with encrypted credentials and per-agent LiteLLM cost tracking.",
+    "chapters": [
+      {
+        "id": "chat-native-agent-control-plane",
+        "number": "01",
+        "title": "Meeting Teams in Slack, Teams, Discord, and Telegram",
+        "content": "Forcing employees into yet another AI web portal slows down adoption. Agent Barn flips the model by placing AI coworkers directly inside Slack, Microsoft Teams, Telegram, Discord, and email—allowing teams to ask for weekly delivery reports, inspect Jira blockers, or schedule recurring summaries right inside existing channels."
+      },
+      {
+        "id": "kubernetes-pod-and-litellm-isolation",
+        "number": "02",
+        "title": "Self-Hosted Kubernetes Isolation, PostgreSQL Encryption, and LiteLLM Keys",
+        "content": "Under the hood, Agent Barn (Apache-2.0, built by AAI Labs) runs entirely inside your own Kubernetes namespace via Helm charts and Helmfile. Each running agent operates in an isolated pod (supporting runtimes like Hermes and OpenClaw) backed by PostgreSQL with encrypted-at-rest tool credentials and a dedicated virtual key on your self-hosted LiteLLM proxy—enabling per-agent token and spend attribution."
+      },
+      {
+        "id": "versioned-markdown-templates-and-auditing",
+        "number": "03",
+        "title": "Versioned Markdown Templates, Enterprise Tools, and Full Auditability",
+        "content": "Engineers define agent roles, instructions, and guardrails in versioned Markdown bundles and assign reusable skills spanning Jira, Confluence, GitHub, Bitbucket, and Gmail. Multi-tenant organization and per-agent access roles are enforced in the data layer alongside complete conversation logs, tool-call traces, and domain-event trails."
+      },
+      {
+        "id": "operational-verdict-agent-barn",
+        "number": "04",
+        "title": "Operational Verdict: Enterprise-Grade Self-Hosted Agent Infrastructure",
+        "content": "With zero per-seat licensing under Apache-2.0 and transparent outbound routing via your own LiteLLM proxy, Agent Barn is an impressive open-source control plane for engineering organizations comfortable operating Kubernetes and Helm."
+      }
+    ],
+    "tool_id": "agent-barn",
+    "model_used": "editorial-team",
+    "generated_at": "2026-11-30T10:22:00.000000+00:00"
+  },
+  "patchwork": {
+    "article_title": "Patchwork Architecture: Native Zero-Docker Engineering Ticketing on Node.js, PostgreSQL, and MinIO",
+    "reading_time": "5 min read",
+    "editorial_verdict_callout": "Patchwork proves self-hosted engineering ticketing doesn't need heavy Docker stacks—delivering Ctrl+K Kanban speed natively on Windows and Linux under AGPL-3.0.",
+    "chapters": [
+      {
+        "id": "escaping-per-seat-and-docker-bloat",
+        "number": "01",
+        "title": "Escaping Per-Seat Rent and Mandatory Container Overhead",
+        "content": "Engineering teams seeking alternatives to Linear or Jira often hit two roadblocks: steep per-seat SaaS pricing or self-hosted clones requiring multi-container Docker Compose orchestration. Patchwork takes a refreshingly direct native path—running directly on Windows and Linux servers with zero Docker containers and zero seat limits under AGPL-3.0."
+      },
+      {
+        "id": "postgres-listen-notify-and-gin-search",
+        "number": "02",
+        "title": "System Stack: Node.js 20+, PostgreSQL LISTEN/NOTIFY, and MinIO",
+        "content": "Built in TypeScript on Node.js (>=20), PostgreSQL, and MinIO, Patchwork extracts maximum capability from minimal moving parts. Live Kanban board synchronization leverages PostgreSQL `LISTEN/NOTIFY` rather than external message brokers, full-text ticket search uses PostgreSQL GIN indexes, and file attachments route via MinIO presigned uploads alongside AES-256-GCM setup tokens and HMAC-SHA256 webhooks."
+      },
+      {
+        "id": "keyboard-first-kanban-ergonomics",
+        "number": "03",
+        "title": "Keyboard-First Navigation, Ctrl+K Labeled Pills, and WIP Gauges",
+        "content": "Designed for daily engineering velocity, the interface centers around a Spotlight-style `Ctrl+K` command bar with slash-command ghost hints, labeled pills, slide-over ticket panels, and Kanban boards featuring WIP capacity gauges—unlocking all roles, boards, webhooks, and email digests out of the box."
+      },
+      {
+        "id": "operational-verdict-patchwork",
+        "number": "04",
+        "title": "Operational Verdict: Lean Self-Hosted Ticketing Worth Watching",
+        "content": "Although currently in beta (v0.8.1-beta) and requiring native Node.js, PostgreSQL, and MinIO setup, Patchwork's clean architecture and strict anti-bloat philosophy make it an appealing self-hosted contender against Linear and Jira."
+      }
+    ],
+    "tool_id": "patchwork",
+    "model_used": "editorial-team",
+    "generated_at": "2026-11-30T10:22:00.000000+00:00"
   }
 }
