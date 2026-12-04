@@ -1,31 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import allTools from '../../../../data/all_tools.json';
-
-const tagMap = new Map();
-
-allTools.forEach(tool => {
-  (tool.tags || []).forEach((rawTag: string) => {
-    const trimmed = (rawTag || '').trim();
-    if (!trimmed) return;
-    const slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    if (!slug || slug.length < 2) return;
-
-    if (!tagMap.has(slug)) {
-      tagMap.set(slug, {
-        slug,
-        displayName: trimmed,
-        count: 0
-      });
-    }
-    tagMap.get(slug).count += 1;
-  });
-});
+import { getTagHubs } from '../../utils/tags';
 
 // All tags with at least 3 tools
-const allTagItems = Array.from(tagMap.values())
-  .filter(t => t.count >= 3)
-  .sort((a, b) => b.count - a.count);
+const allTagItems = getTagHubs(allTools);
 
 const topFeaturedTags = allTagItems.slice(0, 30);
 const alphabeticalTags = [...allTagItems].sort((a, b) => a.displayName.localeCompare(b.displayName));

@@ -1,5 +1,166 @@
 [
   {
+    "id": "lobbyclip",
+    "name": "LobbyClip",
+    "tagline": "AI video generator turning two photos into 1-15 second hotel-lobby-style MP4 clips",
+    "summary": "LobbyClip is a focused web-based AI video generator that transforms two uploaded photos into short 1–15 second hotel-lobby-style videos with generated audio for friends, couples, and pets. Users can export MP4 clips in 480p or 720p across three aspect ratios without recurring subscriptions, using one-time credit packs starting at $4.99 (where 480p consumes 1 credit and 720p consumes 2 credits, with non-expiring credits). Google sign-in includes one lifetime 3-second 480p trial during the daily 16:00–10:00 Beijing time (UTC+8) trial window.",
+    "url": "https://www.lobbyclip.com/",
+    "github_url": "",
+    "source": "submission",
+    "category": "ai-tools",
+    "tags": [
+      "AI Video",
+      "Image to Video",
+      "MP4",
+      "Social Video",
+      "Pay As You Go"
+    ],
+    "pricing_model": "Paid",
+    "starting_price": "4.99",
+    "stars": 0,
+    "primary_alternative": "",
+    "is_self_hostable": false,
+    "no_signup_required": false,
+    "signal_score": 80,
+    "verdict": "A straightforward, subscription-free AI video generator scoped tightly to playful two-photo hotel-lobby clips—backed by transparent one-time credit packs ($4.99+) and a lifetime 3-second trial.",
+    "deployment_format": "Hosted Web Application",
+    "extensibility": "Browser Upload & MP4 Video Export (480p / 720p, 3 Aspect Ratios)",
+    "install_command": "",
+    "architecture_summary": "LobbyClip runs as a hosted browser application (no public source repository or external API), handling photo ingestion, 1–15 second video synthesis with generated audio, and MP4 downloads across three aspect ratios.",
+    "architecture_note": "Closed-source hosted web tool with no API or open-source repository. Paid one-time credit packs start at $4.99 (1 video at 480p; 720p costs 2 credits), and purchased credits never expire.",
+    "date_added": "2026-12-04",
+    "featured": false,
+    "key_features": [
+      {
+        "title": "Two-Photo AI Video Generation",
+        "description": "Transforms two uploaded photos (friends, couples, or pets) into 1–15 second hotel-lobby-style MP4 videos with generated audio."
+      },
+      {
+        "title": "Flexible Resolution & Aspect Ratios",
+        "description": "Supports 480p (1 credit) and 720p (2 credits) outputs across three aspect ratios with direct MP4 downloads."
+      },
+      {
+        "title": "Non-Expiring One-Time Credit Packs",
+        "description": "Pay-as-you-go pricing from $4.99 (1 video) up to Starter ($33.99 for 10 videos) and Studio packs—no recurring subscription."
+      },
+      {
+        "title": "Lifetime 3-Second Google Trial",
+        "description": "Google sign-in grants one lifetime 3-second 480p trial available between 16:00 and 10:00 the following day, Beijing time (UTC+8)."
+      }
+    ],
+    "use_cases": [
+      "Creators and social media users turning two photos of friends, couples, or pets into quick 9:16 or square vertical MP4 clips.",
+      "Occasional users preferring a single $4.99 one-time credit purchase over recurring monthly AI video subscriptions."
+    ],
+    "pros": [
+      "No recurring subscription required—one-time credit packs starting at $4.99 never expire",
+      "Clear, honest scope and transparent trial window disclosure (16:00–10:00 UTC+8)",
+      "Supports 480p/720p MP4 downloads across three aspect ratios with generated audio"
+    ],
+    "cons": [
+      "Closed-source hosted app with no public GitHub repository or developer API",
+      "Lifetime free trial is limited to one 3-second 480p clip during specific daily hours (UTC+8)"
+    ],
+    "target_audience": "Social media creators and everyday users looking for quick two-photo AI video clips without monthly subscriptions.",
+    "comparison_vs_alt": "",
+    "faqs": [
+      {
+        "q": "How does LobbyClip pricing work?",
+        "a": "LobbyClip uses one-time credit packs with no subscription, starting at $4.99 for 1 480p video (720p uses 2 credits). Purchased credits never expire."
+      },
+      {
+        "q": "Is there a free trial?",
+        "a": "Yes. Signing in with Google includes one lifetime 3-second 480p trial, available daily from 16:00 to 10:00 the following day, Beijing time (UTC+8)—it is not a daily recurring quota."
+      },
+      {
+        "q": "Does LobbyClip offer an API or open-source repository?",
+        "a": "No. Per the maker's disclosure, LobbyClip is a hosted web application with no open-source code, public repository, or API."
+      }
+    ]
+  },
+  {
+    "id": "mailbox-evidence-checker",
+    "name": "Mailbox Evidence Checker",
+    "tagline": "Offline Python 3.11+ CLI reconciling redacted folder counts, skips, and alias destinations after mailbox migrations",
+    "summary": "Mailbox Evidence Checker is an offline Python 3.11+ command-line tool built for IT teams and administrators to verify mailbox migration completeness—such as cutovers between Amazon WorkMail, Google Workspace, and Microsoft 365. Given redacted JSON evidence batches (which can be prepared locally in the browser using the free companion folder-count CSV converter), the checker compares before-and-after folder counts, validates matching microsecond-precision cutoff timestamps, flags skipped items and alias mismatches, and writes a repeatable local audit report.",
+    "url": "https://robbzzilla.github.io/mailbox-evidence-checker-demo/",
+    "github_url": "https://github.com/robbzzilla/mailbox-evidence-checker-demo",
+    "source": "submission",
+    "category": "developer-tools",
+    "tags": [
+      "Python",
+      "CLI",
+      "Email Migration",
+      "Audit",
+      "Offline",
+      "IT Ops",
+      "Developer Tools"
+    ],
+    "pricing_model": "Paid",
+    "starting_price": "39",
+    "stars": 0,
+    "primary_alternative": "",
+    "is_self_hostable": true,
+    "no_signup_required": false,
+    "signal_score": 83,
+    "verdict": "A rigorous, privacy-conscious offline Python CLI for IT migration audits—enforcing strict cutoff timestamp alignment and redacted JSON inputs rather than touching live mailbox credentials.",
+    "deployment_format": "Offline Python 3.11+ CLI (ZIP by Written Order)",
+    "extensibility": "Browser CSV-to-JSON Converter, Redacted JSON Batch & Local Audit Report",
+    "install_command": "# Free browser CSV-to-JSON converter & fictional sample ZIP:\n# https://robbzzilla.github.io/mailbox-evidence-checker-demo/\n# Full Python 3.11+ offline checker ($39 one-time internal org license) via written order.",
+    "architecture_summary": "Mailbox Evidence Checker separates data preparation from verification: admins convert redacted UTF-8 or Shift JIS CSV folder counts in a local browser tool (keeping data off remote servers) and run the offline Python 3.11+ CLI to cross-check source vs. target counts, cutoffs, skips, and alias mappings.",
+    "architecture_note": "Delivered as a private ZIP with SHA-256 verification after a $39 one-time internal-use written order (MSP client migrations require separate MSP terms). A fictional sample ZIP and browser converter are publicly inspectable.",
+    "date_added": "2026-12-04",
+    "featured": false,
+    "key_features": [
+      {
+        "title": "Before-and-After Folder Count Reconciliation",
+        "description": "Compares mapped source and destination folder counts (accounting for approved exclusions) to spot missing or mismatched mailbox items."
+      },
+      {
+        "title": "Strict Cutoff Timestamp & Skip Verification",
+        "description": "Requires matching ISO timestamps across source and target snapshots and records skipped items or missing destination counts."
+      },
+      {
+        "title": "Alias Destination Auditing",
+        "description": "Flags alias mappings pointing to incorrect target mailboxes or unverified blank destinations."
+      },
+      {
+        "title": "Redacted Offline Execution",
+        "description": "Processes redacted JSON exports strictly offline on Python 3.11+ without connecting to live mail servers or uploading customer mailbox files."
+      }
+    ],
+    "use_cases": [
+      "IT administrators auditing Google Workspace, Microsoft 365, or Amazon WorkMail cutovers before signing off on a migration.",
+      "Teams preparing repeatable post-migration reconciliation evidence alongside existing transfer tools.",
+      "Privacy-sensitive organizations verifying redacted folder counts and alias mappings locally without cloud SaaS access."
+    ],
+    "pros": [
+      "Runs 100% offline on Python 3.11+ using redacted JSON exports—zero live credential exposure",
+      "Free browser CSV-to-JSON converter (supporting UTF-8 and Windows-31J/Shift JIS) and fictional sample ZIP available to inspect upfront",
+      "One-time $39 internal-use license per organization with SHA-256 ZIP verification"
+    ],
+    "cons": [
+      "Full checker requires a $39 written order by email (and MSP client work requires separate MSP licensing)",
+      "Relies on administrator-supplied complete exports at matching cutoffs; does not verify message body integrity or live mail delivery"
+    ],
+    "target_audience": "IT administrators, systems engineers, and migration leads auditing enterprise mailbox cutovers.",
+    "comparison_vs_alt": "",
+    "faqs": [
+      {
+        "q": "How does Mailbox Evidence Checker work?",
+        "a": "You prepare a redacted JSON batch (using the free local browser CSV converter if needed) containing source/target folder counts, skips, aliases, and matching ISO cutoffs, then run the offline Python 3.11+ CLI to produce a repeatable audit report."
+      },
+      {
+        "q": "What does the $39 license cover?",
+        "a": "The $39 one-time fee (by written order to orderreliabilitysprint@gmail.com) covers internal use by one organization. Separate MSP licensing terms apply for client migration work, and a $69 Sign-Off Kit is also offered."
+      },
+      {
+        "q": "Can I inspect a sample before ordering?",
+        "a": "Yes. A fictional sample ZIP, preview image, sample report, and the browser folder-count CSV converter are publicly available on the demo repo and GitHub Pages site."
+      }
+    ]
+  },
+  {
     "id": "cursor-plugins",
     "name": "Cursor Plugins",
     "tagline": "Official specification and extensions ecosystem for Cursor IDE",

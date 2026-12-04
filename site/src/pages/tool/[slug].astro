@@ -4,8 +4,11 @@ import allTools from '../../../../data/all_tools.json';
 import categories from '../../../../data/categories.json';
 import editorialReviews from '../../../../data/editorial_reviews.json';
 import { getToolIcon } from '../../utils/favicon';
+import { getValidTagSlugSet, toTagSlug } from '../../utils/tags';
 import { bestTopics } from '../../data/best_topics';
 import { guidesData as guides } from '../../data/guides';
+
+const validTagSlugs = getValidTagSlugSet(allTools);
 
 export function getStaticPaths() {
   return allTools.map((tool) => ({
@@ -603,11 +606,15 @@ const jsonLd = isConciseProfile ? {
           {tool.tags && tool.tags.length > 0 && (
             <div class="hero-tags-matrix" style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem;">
               {tool.tags.map((t: string) => {
-                const tagSlug = t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-                return (
+                const tagSlug = toTagSlug(t);
+                return validTagSlugs.has(tagSlug) ? (
                   <a href={`/tag/${tagSlug}`} class="hero-tag-link" title={`Explore more tools tagged #${t}`}>
                     #{t}
                   </a>
+                ) : (
+                  <span class="hero-tag-link" style="cursor: default; opacity: 0.78;" title={`Tag #${t}`}>
+                    #{t}
+                  </span>
                 );
               })}
             </div>

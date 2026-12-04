@@ -2,40 +2,19 @@
 import Layout from '../../layouts/Layout.astro';
 import allTools from '../../../../data/all_tools.json';
 import { getToolIcon } from '../../utils/favicon';
+import { getTagHubs, getValidTagSlugSet, toTagSlug } from '../../utils/tags';
 
 export function getStaticPaths() {
-  const tagMap = new Map();
-
-  allTools.forEach(tool => {
-    (tool.tags || []).forEach((rawTag: string) => {
-      const trimmed = (rawTag || '').trim();
-      if (!trimmed) return;
-      const slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      if (!slug || slug.length < 2) return;
-
-      if (!tagMap.has(slug)) {
-        tagMap.set(slug, {
-          slug,
-          displayName: trimmed,
-          tools: []
-        });
-      }
-      tagMap.get(slug).tools.push(tool);
-    });
+  return getTagHubs(allTools).map((tagItem) => {
+    tagItem.tools.sort((a: any, b: any) => (b.signal_score || 0) - (a.signal_score || 0) || (b.stars || 0) - (a.stars || 0));
+    return {
+      params: { tag: tagItem.slug },
+      props: { tagItem }
+    };
   });
-
-  // Only create indexable tag landing hubs for tags with >= 3 tools to ensure rich content density
-  return Array.from(tagMap.values())
-    .filter(item => item.tools.length >= 3)
-    .map(tagItem => {
-      // Sort tools in this tag: highest signal score first, then stars
-      tagItem.tools.sort((a: any, b: any) => (b.signal_score || 0) - (a.signal_score || 0) || (b.stars || 0) - (a.stars || 0));
-      return {
-        params: { tag: tagItem.slug },
-        props: { tagItem }
-      };
-    });
 }
+
+const validTagSlugs = getValidTagSlugSet(allTools);
 
 interface Props {
   tagItem: {
@@ -197,14 +176,20 @@ const popularTags = [
               {tool.tags && tool.tags.length > 0 && (
                 <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.85rem;">
                   {tool.tags.slice(0, 4).map((tagStr: string) => {
-                    const tSlug = tagStr.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-                    return (
+                    const tSlug = toTagSlug(tagStr);
+                    return validTagSlugs.has(tSlug) ? (
                       <a 
                         href={`/tag/${tSlug}`}
                         style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); color: #a1a1aa; font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 4px; text-decoration: none;"
                       >
                         #{tagStr}
                       </a>
+                    ) : (
+                      <span
+                        style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); color: #71717a; font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 4px;"
+                      >
+                        #{tagStr}
+                      </span>
                     );
                   })}
                 </div>
@@ -232,7 +217,7 @@ const popularTags = [
       Explore Other High-Signal Developer Tags
     </h3>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-      {popularTags.map(pt => (
+      {popularTags.filter(pt => validTagSlugs.has(pt.slug)).map(pt => (
         <a 
           href={`/tag/${pt.slug}`}
           style="background: rgba(18, 18, 23, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.85rem; color: var(--text-secondary); text-decoration: none; transition: all 0.2s ease;"

@@ -1,6 +1,9 @@
 ---
 // Curated Topic Clusters & Architectural Ecosystem Component
 import { guidesData } from '../data/guides';
+import allTools from '../../../data/all_tools.json';
+import { getValidTagSlugSet } from '../utils/tags';
+const validTagSlugs = getValidTagSlugSet(allTools);
 interface Props {
   totalTagsCount?: number;
 }
@@ -155,8 +158,8 @@ const popularTags = [
         </div>
 
         <div class="tags-cluster-wrap">
-          {popularTags.map(tag => (
-            <a href={`/tag/${tag.name}/`} class="tag-chip-link" title={`Explore tools tagged #${tag.name}`}>
+          {popularTags.filter(tag => validTagSlugs.has(tag.name)).map(tag => (
+            <a href={`/tag/${tag.name}`} class="tag-chip-link" title={`Explore tools tagged #${tag.name}`}>
               <span class="tag-hash">#</span>
               <span class="tag-name">{tag.name}</span>
             </a>

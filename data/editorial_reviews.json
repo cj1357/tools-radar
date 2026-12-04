@@ -52440,5 +52440,73 @@
     "tool_id": "voxfusion-command-mode",
     "model_used": "google/gemini-3.5-flash-lite",
     "generated_at": "2026-12-04T00:28:37.514600+00:00"
+  },
+  "lobbyclip": {
+    "article_title": "LobbyClip Overview: Two-Photo Hotel-Lobby AI Video Generation and Pay-As-You-Go Credit Economics",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "LobbyClip skips bloated subscription tiers in favor of simple one-time credit packs ($4.99+)—delivering quick 1–15 second two-photo MP4 clips for social sharing.",
+    "chapters": [
+      {
+        "id": "focused-two-photo-video-workflow",
+        "number": "01",
+        "title": "A Narrow, Playful Workflow: Two Photos to 1–15 Second MP4s",
+        "content": "Rather than competing as an all-purpose film studio suite, LobbyClip focuses on one playful social-video format: turning two uploaded photos of friends, couples, or pets into short 1–15 second hotel-lobby-style AI videos complete with generated audio. Users pick 480p or 720p output across three aspect ratios and download standard MP4 files directly from the browser."
+      },
+      {
+        "id": "pay-once-credit-model",
+        "number": "02",
+        "title": "Subscription-Free Pricing: Non-Expiring One-Time Credit Packs",
+        "content": "Many consumer AI video apps lock casual users into recurring monthly plans with expiring quotas. LobbyClip takes a pay-once approach starting at $4.99 for a single 480p video (with 720p consuming 2 credits), scaling to Starter ($33.99 for 10 videos) and larger packs whose credits never expire. Google sign-in also includes one lifetime 3-second 480p trial during the daily 16:00–10:00 UTC+8 window."
+      },
+      {
+        "id": "explicit-technical-boundaries",
+        "number": "03",
+        "title": "Scope Boundaries: Closed Hosted App Without API or Open Source",
+        "content": "In keeping with transparent directory documentation, LobbyClip is strictly a hosted web application with no open-source repository or developer API, and makes no claim of feature parity with broad professional suites like Runway. For casual creators who want one-off social clips without ongoing billing, that simplicity is an asset."
+      },
+      {
+        "id": "operational-verdict-lobbyclip",
+        "number": "04",
+        "title": "Operational Verdict: Low-Commitment Option for One-Off AI Clips",
+        "content": "If you need a quick, subscription-free way to generate two-photo hotel-lobby clips with predictable one-time pricing and a quick 3-second trial to verify output style first, LobbyClip provides a clean, focused experience."
+      }
+    ],
+    "tool_id": "lobbyclip",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:20:00.000000+00:00"
+  },
+  "mailbox-evidence-checker": {
+    "article_title": "Mailbox Evidence Checker Analysis: Redacted Migration Audits, Cutoff Precision, and Offline Python Verification",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "Built for high-stakes mailbox cutovers, Mailbox Evidence Checker enforces strict ISO cutoff matching and redacted offline JSON verification on Python 3.11+ without ever touching live mail credentials.",
+    "chapters": [
+      {
+        "id": "post-migration-evidence-gap",
+        "number": "01",
+        "title": "The Post-Migration Audit Gap: Counts, Skips, and Alias Drift",
+        "content": "Moving an organization across Amazon WorkMail, Google Workspace, or Microsoft 365 rarely fails loudly—instead, silent issues creep in when a handful of skipped items go undocumented, a destination folder count lags behind, or an alias quietly routes to the wrong mailbox. Mailbox Evidence Checker gives IT teams a repeatable offline audit pass to review alongside their migration tool."
+      },
+      {
+        "id": "cutoff-precision-and-redacted-json",
+        "number": "02",
+        "title": "Verification Mechanics: Redacted JSON Batches and Microsecond Cutoffs",
+        "content": "To keep sensitive mailbox data completely off third-party servers, admins first convert redacted CSV counts (supporting both UTF-8 and Windows-31J/Shift JIS) inside a client-side browser converter, then run the offline Python 3.11+ CLI locally. Notably, the tool treats missing or mismatched source/target ISO cutoff timestamps as unverified—preventing stale exports from masquerading as clean cutover proof."
+      },
+      {
+        "id": "written-order-licensing-and-samples",
+        "number": "03",
+        "title": "Commercial Packaging: $39 Internal License, Samples, and Scope Limits",
+        "content": "Before ordering, engineers can inspect the free browser converter, preview image, sample report, and fictional sample ZIP on GitHub. The production Python 3.11+ release is licensed at $39 one-time for internal use by one organization via written email order (delivered as a SHA-256-verified ZIP), with separate MSP terms for client migrations. It explicitly scopes to count/skip/alias reconciliation rather than message-body integrity or live SMTP delivery."
+      },
+      {
+        "id": "operational-verdict-mailbox-checker",
+        "number": "04",
+        "title": "Operational Verdict: Disciplined Audit Hygiene for IT Cutovers",
+        "content": "For IT leads and sysadmins who want defensible, repeatable migration sign-off evidence without handing OAuth tokens or raw mailboxes to external SaaS dashboards, Mailbox Evidence Checker offers disciplined engineering hygiene at a modest flat price."
+      }
+    ],
+    "tool_id": "mailbox-evidence-checker",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:20:00.000000+00:00"
   }
 }
