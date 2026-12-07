@@ -54072,5 +54072,175 @@
     "tool_id": "dockdoor-pro",
     "model_used": "google/gemini-3.5-flash-lite",
     "generated_at": "2026-12-06T06:40:20.100321+00:00"
+  },
+  "giky-api": {
+    "article_title": "Giky API Overview: Unified Async Video Generation Endpoints and Transparent Credit Economics",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "Giky API offers a clean asynchronous REST interface for text-to-video and image-to-video rendering—backed by published per-second rates ($1 = 100 credits) and cross-provider price tables.",
+    "chapters": [
+      {
+        "id": "unified-async-video-rest",
+        "number": "01",
+        "title": "Unified Async Video & Image Endpoints",
+        "content": "Integrating generative video models often forces developers to maintain incompatible SDKs for every provider. Giky API unifies text-to-video, image-to-video, and image generation behind a consistent bearer-authenticated REST workflow: submit a render task, poll job status, and retrieve the finished clip."
+      },
+      {
+        "id": "prepaid-credit-transparency",
+        "number": "02",
+        "title": "Prepaid Credit Economics and Published Rate Tables",
+        "content": "Instead of hiding token or GPU math behind opaque tiers, Giky API sells prepaid credits ($1 = 100 credits) and publishes exact per-image and per-second video rates across supported models, resolutions, and durations—even benchmarking its published catalog side by side against providers like Kie.ai and WaveSpeedAI."
+      },
+      {
+        "id": "cost-estimation-for-agents",
+        "number": "03",
+        "title": "Predictable Budgeting for SaaS and AI Agents",
+        "content": "Because task pricing scales predictably from model choice and output parameters, backend services and autonomous agents can estimate render costs before submitting requests."
+      },
+      {
+        "id": "operational-verdict-giky",
+        "number": "04",
+        "title": "Operational Verdict: Practical Async Media API",
+        "content": "For engineering teams looking to wire generative video into products via standard REST without per-seat commitments, Giky API delivers transparent pricing and clean async ergonomics."
+      }
+    ],
+    "tool_id": "giky-api",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:30:00.000000+00:00"
+  },
+  "theoremos": {
+    "article_title": "TheoremOS Architecture: Verifiable Lean 4 Agent Proofs, Replay Provenance, and Sandboxed Checking",
+    "reading_time": "5 min read",
+    "editorial_verdict_callout": "Built by WestlakeNLP under AGPL-3.0, TheoremOS pairs browser-based proof replay with strict host-verified Lean 4 checking and Bubblewrap sandboxing.",
+    "chapters": [
+      {
+        "id": "verifying-agent-proofs",
+        "number": "01",
+        "title": "Beyond Unchecked AI Proofs: Host-Verified Lean 4 Goals",
+        "content": "LLM-driven theorem provers can hallucinate tactics or silently weaken theorem statements if evaluation relies on surface text. TheoremOS addresses this by preserving the original statement, every intermediate agent attempt, and Lean compiler diagnostics—verifying the complete original goal on the host before accepting a proof."
+      },
+      {
+        "id": "browser-replay-and-cli",
+        "number": "02",
+        "title": "Zero-Key Browser Replays and Sandboxed Linux CLI",
+        "content": "Curious researchers can inspect preset replays directly in the browser without an account or API key. For local verification on Linux, the AGPL-3.0 repository uses Bun, Node.js 22+, Python 3, Elan (Lean 4), and Bubblewrap user-namespace isolation—allowing example replays to verify cleanly without external model keys."
+      },
+      {
+        "id": "academic-transparency",
+        "number": "03",
+        "title": "Open Provenance and Pinned Proof Kits",
+        "content": "Developed at WestlakeNLP (Westlake University), TheoremOS also publishes pinned Lean proof kits (such as the Dimitrov example) so external researchers can reproduce runs deterministically."
+      },
+      {
+        "id": "operational-verdict-theoremos",
+        "number": "04",
+        "title": "Operational Verdict: High-Rigor Formal Proof Workbench",
+        "content": "For formal verification teams and AI reasoning researchers, TheoremOS sets a high bar for reproducibility, sandboxing, and honest verification."
+      }
+    ],
+    "tool_id": "theoremos",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:30:00.000000+00:00"
+  },
+  "zelo": {
+    "article_title": "Zelo Architecture: Modular Business Cores on NestJS, React, and Prisma",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "Zelo offers a clean MIT-licensed NestJS 10 + React 19 multi-tenant foundation—decoupling shared auth/RBAC/billing from pluggable Business Cores.",
+    "chapters": [
+      {
+        "id": "multi-tenant-saas-plumbing",
+        "number": "01",
+        "title": "Eliminating Repeated Multi-Tenant SaaS Plumbing",
+        "content": "Every B2B SaaS or internal business platform starts with the same boilerplate: tenant isolation, RBAC, subscriptions, and an admin shell. Zelo packages these shared platform services into an MIT-licensed NestJS 10, React 19, and Prisma 5.22 monorepo."
+      },
+      {
+        "id": "autonomous-business-cores",
+        "number": "02",
+        "title": "Pluggable Business Cores and Optional AI/MCP",
+        "content": "Domain modules plug into the Zelo base as independent Business Cores (illustrated by the included Example Tickets Core with its own APIs, migrations, and admin views), while optional AI and MCP integrations remain explicitly configurable by the host team."
+      },
+      {
+        "id": "self-hosted-prerequisites",
+        "number": "03",
+        "title": "Self-Hosted Foundation Prerequisites",
+        "content": "Zelo is explicitly positioned as a self-hosted software foundation rather than a managed cloud service—requiring Node.js (>=22.12), MySQL setup, and custom domain engineering."
+      },
+      {
+        "id": "operational-verdict-zelo",
+        "number": "04",
+        "title": "Operational Verdict: Solid Open-Source SaaS Starting Point",
+        "content": "For TypeScript teams wanting MIT-licensed multi-tenancy and modular domain boundaries on NestJS and React, Zelo provides a disciplined architectural baseline."
+      }
+    ],
+    "tool_id": "zelo",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:30:00.000000+00:00"
+  },
+  "sharkfoto-image-compressor": {
+    "article_title": "SharkFoto Image Compressor Overview: Free Batch Optimization Without Sign-Up",
+    "reading_time": "3 min read",
+    "editorial_verdict_callout": "SharkFoto Image Compressor delivers fast, account-free batch image compression and visual preview right in the browser.",
+    "chapters": [
+      {
+        "id": "pre-publish-image-weight",
+        "number": "01",
+        "title": "Fast Pre-Publish Image Compression",
+        "content": "Uncompressed screenshots and product photos bloat web bundles and slow down page loads. SharkFoto Image Compressor offers a zero-signup browser workflow to shrink image sizes before publishing."
+      },
+      {
+        "id": "batch-and-preview",
+        "number": "02",
+        "title": "Batch Uploads, Compression Levels, and Visual Preview",
+        "content": "Users can drop in batches of images, select a compression level, inspect the preview to ensure visual quality holds up, and download optimized assets immediately."
+      },
+      {
+        "id": "scope-boundaries-sharkfoto",
+        "number": "03",
+        "title": "Simple Web Utility Scope",
+        "content": "Built as a free browser tool within SharkFoto's utility suite, it requires no registration and has no CLI or self-hosted distribution."
+      },
+      {
+        "id": "operational-verdict-sharkfoto",
+        "number": "04",
+        "title": "Operational Verdict: Handy Zero-Friction Bookmark",
+        "content": "For quick, everyday batch image shrinking without installing desktop software or creating accounts, SharkFoto Image Compressor gets the job done cleanly."
+      }
+    ],
+    "tool_id": "sharkfoto-image-compressor",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:30:00.000000+00:00"
+  },
+  "whizi": {
+    "article_title": "Whizi Overview: Consolidating 280+ AI Models With Mid-Thread Switching and Side-by-Side Comparison",
+    "reading_time": "4 min read",
+    "editorial_verdict_callout": "Whizi replaces multiple $20/month AI subscriptions with a single credit-based workspace—supporting mid-chat switching across 280+ models on Web, iOS, and Android.",
+    "chapters": [
+      {
+        "id": "subscription-fragmentation",
+        "number": "01",
+        "title": "Solving AI Subscription Fragmentation",
+        "content": "Relying on separate ChatGPT Plus, Claude Pro, and Gemini Advanced plans quickly stacks up to $60+/month with fragmented chat histories. Whizi unifies 280+ models—including GPT, Claude, Gemini, Grok, DeepSeek, Llama, and Kimi—inside one workspace with no user API keys needed."
+      },
+      {
+        "id": "mid-chat-switching-and-comparison",
+        "number": "02",
+        "title": "Mid-Conversation Switching and Side-by-Side Prompts",
+        "content": "Users can switch models mid-thread without losing conversation context, or send a single prompt to two models simultaneously to compare outputs side by side—alongside PDF/file chat, deep research, and image/video generation on higher tiers."
+      },
+      {
+        "id": "credit-tiers-and-trial",
+        "number": "03",
+        "title": "Predictable Credit Tiers and 7-Day Intro",
+        "content": "Plans use monthly credits instead of raw token billing, beginning with a 7-day intro ($0.99 Starter, $1.99 Pro, $4.99 Powerhouse) before renewing from $15.99/month ($10.99/month billed yearly)."
+      },
+      {
+        "id": "operational-verdict-whizi",
+        "number": "04",
+        "title": "Operational Verdict: Strong Multi-Model Consolidation",
+        "content": "For individuals and creators who routinely cross-check Claude, GPT, and Gemini across Web and mobile devices, Whizi offers practical convenience at a lower combined price."
+      }
+    ],
+    "tool_id": "whizi",
+    "model_used": "editorial-team",
+    "generated_at": "2026-12-04T14:30:00.000000+00:00"
   }
 }
