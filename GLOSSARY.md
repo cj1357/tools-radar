@@ -33,3 +33,13 @@ A featured, high-impact tool selected daily or weekly to receive hero placement,
 
 ### 8. Collection / Battleground (专题集合)
 A curated thematic group of tools addressing a specific engineering workflow (e.g., *Modern Rust CLI Suite*, *Self-Hosted Cloud PaaS*, *Autonomous Coding Agents*).
+
+## AI 运行约束
+
+**AI 调用预算**:
+一次抓取任务允许消耗的 AI 请求额度，由 `AI_RPM` 与所用模型免费档的 RPD 共同约束。
+_Avoid_: AI 配额、token 限额
+
+**降级**:
+AI 调用在重试后仍失败时，改用确定性模板生成评测并继续处理后续条目的行为。
+_Avoid_: 兜底

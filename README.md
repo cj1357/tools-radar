@@ -60,4 +60,4 @@ Output will be generated in `site/dist/`.
    - **Build command**: `npm run build`
    - **Build output directory**: `dist`
 4. Bind your custom subdomain (e.g. `tools.yourdomain.com`).
-5. (Optional) In GitHub Repository Secrets, add `GEMINI_API_KEY` or `DEEPSEEK_API_KEY` for LLM-enhanced summaries.
+5. （可选）在 GitHub Repository Secrets 配置 `AI_API_BASE`、`AI_API_KEY`、`AI_MODEL`，用于 AI 结构化与评测；可选 `AI_RPM` 控制每分钟请求数（Flash-Lite 免费档默认 15 RPM / 500 RPD）。

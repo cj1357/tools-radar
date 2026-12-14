@@ -2,7 +2,7 @@
 Tools Radar - Automated Trending Scraper & Structurer
 Fetches trending products and repositories from GitHub Trending, Hacker News Show, and Product Hunt.
 Supports AI-powered classification and feature extraction via New API / OpenAI-compatible LLM
-with automatic rate limiting (15 RPM / 4.2s delay) and seamless heuristic fallback.
+with a configurable request budget, transient-error retries, and seamless heuristic fallback.
 """
 
 import os
@@ -11,6 +11,7 @@ import re
 import json
 import time
 import datetime
+import random
 import xml.etree.ElementTree as ET
 import requests
 from bs4 import BeautifulSoup
@@ -49,6 +50,112 @@ def load_dotenv(env_path=None):
                     os.environ[k] = v
 
 load_dotenv()
+
+DEFAULT_AI_RPM = 15.0
+AI_RATE_LIMIT_BUFFER_SECONDS = 0.2
+TRANSIENT_AI_STATUS_CODES = {429, 500, 502, 503, 504}
+_ai_last_request_started_at = None
+
+
+def get_ai_api_key() -> str:
+    """Returns the first configured AI key across the supported secret names."""
+    return (
+        os.environ.get("AI_API_KEY", "").strip()
+        or os.environ.get("OPENAI_API_KEY", "").strip()
+        or os.environ.get("GEMINI_API_KEY", "").strip()
+    )
+
+
+def get_ai_api_base() -> str:
+    return os.environ.get("AI_API_BASE", "").strip() or "https://api.openai.com/v1"
+
+
+def get_ai_model() -> str:
+    return os.environ.get("AI_MODEL", "google/gemini-3.5-flash-lite").strip() or "google/gemini-3.5-flash-lite"
+
+
+def get_ai_rpm() -> float:
+    raw = os.environ.get("AI_RPM", "").strip()
+    if not raw:
+        return DEFAULT_AI_RPM
+    try:
+        return max(float(raw), 0.1)
+    except ValueError:
+        print(f"Warning: invalid AI_RPM={raw!r}; using {DEFAULT_AI_RPM:g} RPM")
+        return DEFAULT_AI_RPM
+
+
+def wait_for_ai_rate_limit():
+    """Spaces request starts according to AI_RPM, including failed attempts."""
+    global _ai_last_request_started_at
+
+    min_interval = (60.0 / get_ai_rpm()) + AI_RATE_LIMIT_BUFFER_SECONDS
+    now = time.monotonic()
+    if _ai_last_request_started_at is not None:
+        elapsed = now - _ai_last_request_started_at
+        if elapsed < min_interval:
+            time.sleep(min_interval - elapsed)
+    _ai_last_request_started_at = time.monotonic()
+
+
+def get_ai_retry_delay(attempt: int, retry_after: str | None) -> float:
+    delay = 5.0 * (3 ** attempt) + random.uniform(0.0, 1.0)
+    if retry_after:
+        try:
+            delay = max(delay, float(retry_after))
+        except ValueError:
+            pass
+    return min(delay, 60.0)
+
+
+def call_ai_chat(payload: dict, timeout: int) -> str | None:
+    """Calls the OpenAI-compatible chat endpoint with rate limiting and retries."""
+    api_key = get_ai_api_key()
+    if not api_key:
+        return None
+
+    base = get_ai_api_base().rstrip("/")
+    endpoint = f"{base}/chat/completions" if base.endswith("/v1") else f"{base}/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    max_retries = 2
+    for attempt in range(max_retries + 1):
+        wait_for_ai_rate_limit()
+        try:
+            resp = requests.post(endpoint, json=payload, headers=headers, timeout=timeout)
+        except requests.exceptions.RequestException as e:
+            if attempt >= max_retries:
+                print(f"    [AI Request Failed]: {e}")
+                return None
+            delay = get_ai_retry_delay(attempt, None)
+            print(f"    [AI Request Failed] retrying in {delay:.1f}s (attempt {attempt + 1}/{max_retries})...")
+            time.sleep(delay)
+            continue
+
+        if resp.status_code == 200:
+            try:
+                return resp.json()["choices"][0]["message"]["content"].strip()
+            except (KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
+                print(f"    [AI Response Parse Error]: {e}")
+                return None
+
+        if resp.status_code in TRANSIENT_AI_STATUS_CODES and attempt < max_retries:
+            delay = get_ai_retry_delay(attempt, resp.headers.get("Retry-After"))
+            print(
+                f"    [AI API {resp.status_code}] retrying in {delay:.1f}s "
+                f"(attempt {attempt + 1}/{max_retries})..."
+            )
+            time.sleep(delay)
+            continue
+
+        print(f"    [AI API Error] HTTP {resp.status_code}: {resp.text[:140]}")
+        return None
+
+    return None
+
 
 def slugify(text: str) -> str:
     text = text.lower().strip()
@@ -384,23 +491,10 @@ def classify_and_structure_heuristic(raw_item: dict) -> dict:
 
 def classify_and_structure_ai(raw_item: dict) -> dict | None:
     """Uses LLM (via New API / OpenAI-compatible endpoint) to extract deep structured features."""
-    api_key = os.environ.get("AI_API_KEY", "").strip() or os.environ.get("OPENAI_API_KEY", "").strip()
-    if not api_key:
+    if not get_ai_api_key():
         return None
 
-    api_base = os.environ.get("AI_API_BASE", "").strip() or "https://api.openai.com/v1"
-    model = os.environ.get("AI_MODEL", "google/gemini-3.5-flash-lite").strip()
-
-    base = api_base.rstrip("/")
-    if not base.endswith("/v1"):
-        endpoint = f"{base}/v1/chat/completions"
-    else:
-        endpoint = f"{base}/chat/completions"
-
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
+    model = get_ai_model()
 
     clean_raw_title = raw_item.get("title", "")
     clean_raw_desc = raw_item.get("raw_description", "")
@@ -470,119 +564,104 @@ def classify_and_structure_ai(raw_item: dict) -> dict | None:
         ]
     }
 
-    max_retries = 2
-    for attempt in range(max_retries):
-        try:
-            resp = requests.post(endpoint, json=payload, headers=headers, timeout=25)
-            if resp.status_code == 429:
-                print(f"    [Rate Limit 429] Waiting 10s before retry (attempt {attempt+1}/{max_retries})...")
-                time.sleep(10)
-                continue
-            if resp.status_code != 200:
-                print(f"    [AI API Error] HTTP {resp.status_code}: {resp.text[:140]}")
-                return None
+    content = call_ai_chat(payload, timeout=25)
+    if not content:
+        return None
 
-            res_json = resp.json()
-            content = res_json["choices"][0]["message"]["content"].strip()
+    cleaned = content
+    if cleaned.startswith("```json"):
+        cleaned = cleaned[7:]
+    if cleaned.startswith("```"):
+        cleaned = cleaned[3:]
+    if cleaned.endswith("```"):
+        cleaned = cleaned[:-3]
+    cleaned = cleaned.strip()
 
-            cleaned = content
-            if cleaned.startswith("```json"):
-                cleaned = cleaned[7:]
-            if cleaned.startswith("```"):
-                cleaned = cleaned[3:]
-            if cleaned.endswith("```"):
-                cleaned = cleaned[:-3]
-            cleaned = cleaned.strip()
+    try:
+        ai_data = json.loads(cleaned)
+    except json.JSONDecodeError as e:
+        print(f"    [AI Parse Error]: {e}")
+        return None
 
-            ai_data = json.loads(cleaned)
+    try:
+        valid_cats = [
+            "ai-agents", "ai-tools", "developer-tools", "open-source",
+            "frameworks-libraries", "database-storage", "security-devops",
+            "cybersecurity-reverse", "productivity", "design-ui",
+            "testing-qa", "web-scraping-apis"
+        ]
+        cat = ai_data.get("category", "")
+        if cat not in valid_cats:
+            cat = "open-source" if github_url else "productivity"
 
-            valid_cats = [
-                "ai-agents", "ai-tools", "developer-tools", "open-source", 
-                "frameworks-libraries", "database-storage", "security-devops", 
-                "cybersecurity-reverse", "productivity", "design-ui", 
-                "testing-qa", "web-scraping-apis"
-            ]
-            cat = ai_data.get("category", "")
-            if cat not in valid_cats:
-                cat = "open-source" if github_url else "productivity"
+        name = ai_data.get("name") or clean_raw_title
+        slug = slugify(name if len(name) > 2 else raw_item["raw_name"])
+        tagline = ai_data.get("tagline") or clean_raw_desc[:80]
+        summary = ai_data.get("summary") or clean_raw_desc
+        tags = ai_data.get("tags") or []
+        if raw_item.get("language") and raw_item["language"] not in tags:
+            tags.append(raw_item["language"])
 
-            name = ai_data.get("name") or clean_raw_title
-            slug = slugify(name if len(name) > 2 else raw_item["raw_name"])
-            tagline = ai_data.get("tagline") or clean_raw_desc[:80]
-            summary = ai_data.get("summary") or clean_raw_desc
-            tags = ai_data.get("tags") or []
-            if raw_item.get("language") and raw_item["language"] not in tags:
-                tags.append(raw_item["language"])
+        pricing = ai_data.get("pricing_model") or ("Open Source" if github_url else "Free")
+        alt = ai_data.get("primary_alternative")
+        is_self_host = bool(ai_data.get("is_self_hostable", False))
+        no_signup = bool(ai_data.get("no_signup_required", False))
 
-            pricing = ai_data.get("pricing_model") or ("Open Source" if github_url else "Free")
-            alt = ai_data.get("primary_alternative")
-            is_self_host = bool(ai_data.get("is_self_hostable", False))
-            no_signup = bool(ai_data.get("no_signup_required", False))
+        verdict = ai_data.get("verdict")
+        raw_feats = flatten_list(ai_data.get("key_features"))
+        key_features = []
+        for f in raw_feats:
+            if isinstance(f, dict) and f.get("title"):
+                key_features.append(f)
+            elif isinstance(f, str) and f.strip():
+                key_features.append({"title": f.strip(), "description": ""})
 
-            verdict = ai_data.get("verdict")
-            raw_feats = flatten_list(ai_data.get("key_features"))
-            key_features = []
-            for f in raw_feats:
-                if isinstance(f, dict) and f.get("title"):
-                    key_features.append(f)
-                elif isinstance(f, str) and f.strip():
-                    key_features.append({"title": f.strip(), "description": ""})
+        use_cases = [str(x) for x in flatten_list(ai_data.get("use_cases")) if x]
+        pros = [str(x) for x in flatten_list(ai_data.get("pros")) if x]
+        cons = [str(x) for x in flatten_list(ai_data.get("cons")) if x]
+        tags = [str(x) for x in flatten_list(tags) if x]
+        target_audience = ai_data.get("target_audience")
+        comparison_vs_alt = ai_data.get("comparison_vs_alt")
+        install_command = ai_data.get("install_command")
 
-            use_cases = [str(x) for x in flatten_list(ai_data.get("use_cases")) if x]
-            pros = [str(x) for x in flatten_list(ai_data.get("pros")) if x]
-            cons = [str(x) for x in flatten_list(ai_data.get("cons")) if x]
-            tags = [str(x) for x in flatten_list(tags) if x]
-            target_audience = ai_data.get("target_audience")
-            comparison_vs_alt = ai_data.get("comparison_vs_alt")
-            install_command = ai_data.get("install_command")
+        _, _, _, signal_score = infer_alternative_and_features(
+            name + " " + summary,
+            url,
+            github_url,
+            stars,
+            source
+        )
 
-            _, _, _, signal_score = infer_alternative_and_features(
-                name + " " + summary,
-                url,
-                github_url,
-                stars,
-                source
-            )
-
-            return {
-                "id": slug,
-                "name": name,
-                "tagline": tagline,
-                "summary": summary,
-                "url": url,
-                "github_url": github_url,
-                "source": source,
-                "category": cat,
-                "tags": [t for t in tags if isinstance(t, str)][:5],
-                "pricing_model": pricing,
-                "stars": stars,
-                "primary_alternative": alt,
-                "is_self_hostable": is_self_host,
-                "no_signup_required": no_signup,
-                "signal_score": signal_score,
-                "verdict": verdict,
-                "key_features": key_features,
-                "use_cases": use_cases,
-                "pros": pros,
-                "cons": cons,
-                "target_audience": target_audience,
-                "comparison_vs_alt": comparison_vs_alt,
-                "install_command": install_command,
-                "date_added": datetime.date.today().isoformat(),
-                "featured": False
-            }
-
-        except requests.exceptions.RequestException as e:
-            print(f"    [AI Request Failed]: {e}")
-            return None
-        except (json.JSONDecodeError, KeyError) as e:
-            print(f"    [AI Parse Error]: {e}")
-            return None
-        except Exception as e:
-            print(f"    [AI Unexpected Error]: {e}")
-            return None
-
-    return None
+        return {
+            "id": slug,
+            "name": name,
+            "tagline": tagline,
+            "summary": summary,
+            "url": url,
+            "github_url": github_url,
+            "source": source,
+            "category": cat,
+            "tags": [t for t in tags if isinstance(t, str)][:5],
+            "pricing_model": pricing,
+            "stars": stars,
+            "primary_alternative": alt,
+            "is_self_hostable": is_self_host,
+            "no_signup_required": no_signup,
+            "signal_score": signal_score,
+            "verdict": verdict,
+            "key_features": key_features,
+            "use_cases": use_cases,
+            "pros": pros,
+            "cons": cons,
+            "target_audience": target_audience,
+            "comparison_vs_alt": comparison_vs_alt,
+            "install_command": install_command,
+            "date_added": datetime.date.today().isoformat(),
+            "featured": False
+        }
+    except Exception as e:
+        print(f"    [AI Unexpected Error]: {e}")
+        return None
 
 def calibrate_chapter_text(text: str, topic_context: str, target_min: int = 180, target_max: int = 220) -> str:
     words = text.split()
@@ -623,8 +702,11 @@ def generate_editorial_review_deterministic(tool: dict) -> dict:
     alt = tool.get("primary_alternative") or "traditional manual workflows"
     is_oss = pricing == "Open Source"
     is_self_host = bool(tool.get("is_self_hostable", False))
-    install_cmd = tool.get("install_command", "")
-    tags = [str(t).lower() for t in tool.get("tags", [])]
+    install_cmd = str(tool.get("install_command") or "")
+    raw_tags = tool.get("tags") or []
+    if isinstance(raw_tags, str):
+        raw_tags = [raw_tags]
+    tags = [str(t).lower() for t in raw_tags if t]
     
     is_ext = "extension" in " ".join(tags) or "code --install-extension" in install_cmd.lower()
     is_cli = is_ext or any(t in tags for t in ["cli", "terminal", "tui"]) or bool(install_cmd)
@@ -704,20 +786,10 @@ def generate_editorial_review_deterministic(tool: dict) -> dict:
 
 def generate_editorial_review_ai(tool: dict) -> dict | None:
     """Uses LLM to generate an authoritative in-depth 4-chapter engineering dossier with strict schema and word counts."""
-    api_key = os.environ.get("AI_API_KEY", "").strip() or os.environ.get("OPENAI_API_KEY", "").strip() or os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
+    if not get_ai_api_key():
         return None
 
-    api_base = os.environ.get("AI_API_BASE", "").strip() or "https://api.openai.com/v1"
-    model = os.environ.get("AI_MODEL", "google/gemini-3.5-flash-lite").strip()
-
-    base = api_base.rstrip("/")
-    endpoint = f"{base}/chat/completions" if base.endswith("/v1") else f"{base}/v1/chat/completions"
-
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
+    model = get_ai_model()
 
     tool_name = tool.get("name", "")
     tagline = tool.get("tagline", "")
@@ -728,8 +800,10 @@ def generate_editorial_review_ai(tool: dict) -> dict | None:
     is_self_host = tool.get("is_self_hostable", False)
     github_url = tool.get("github_url")
     verdict = tool.get("verdict", "")
-    install_cmd = tool.get("install_command", "")
-    tags = tool.get("tags", [])
+    install_cmd = str(tool.get("install_command") or "")
+    tags = tool.get("tags") or []
+    if isinstance(tags, str):
+        tags = [tags]
 
     system_prompt = (
         "You are the Lead Technology Editor & Principal Software Architect at ToolsRadar.\n"
@@ -782,7 +856,7 @@ def generate_editorial_review_ai(tool: dict) -> dict | None:
         f"Alternative: {alt or 'N/A'}\n"
         f"Self-Hostable: {'Yes' if is_self_host else 'No'}\n"
         f"Install Command: {install_cmd or 'N/A'}\n"
-        f"Tags: {', '.join(tags) if tags else 'N/A'}\n"
+        f"Tags: {', '.join(str(t) for t in tags) if tags else 'N/A'}\n"
         f"GitHub: {github_url or 'N/A'}\n"
         f"Summary: {summary}\n"
         f"Initial Verdict: {verdict}"
@@ -797,31 +871,33 @@ def generate_editorial_review_ai(tool: dict) -> dict | None:
         ]
     }
 
+    content = call_ai_chat(payload, timeout=45)
+    if not content:
+        return None
+
+    if content.startswith("```json"): content = content[7:]
+    if content.startswith("```"): content = content[3:]
+    if content.endswith("```"): content = content[:-3]
+
     try:
-        resp = requests.post(endpoint, json=payload, headers=headers, timeout=45)
-        if resp.status_code == 200:
-            content = resp.json()["choices"][0]["message"]["content"].strip()
-            if content.startswith("```json"): content = content[7:]
-            if content.startswith("```"): content = content[3:]
-            if content.endswith("```"): content = content[:-3]
-            review_data = json.loads(content.strip())
-            
-            # Validate chapters
-            ch_list = review_data.get("chapters", [])
-            if len(ch_list) == 4 and all("content" in c for c in ch_list):
-                for ch in ch_list:
-                    ch["content"] = calibrate_chapter_text(ch["content"], ch.get("title", ""))
-                review_data["tool_id"] = tool["id"]
-                review_data["model_used"] = model
-                review_data["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                if not review_data.get("editorial_verdict_callout"):
-                    review_data["editorial_verdict_callout"] = f"{tool_name} delivers focused developer ergonomics and solid architectural utility for modern engineering workflows."
-                return review_data
-        else:
-            print(f"    [AI Review Error] HTTP {resp.status_code}: {resp.text[:120]}")
-    except Exception as e:
-        print(f"    [AI Review Exception]: {e}")
-    return None
+        review_data = json.loads(content.strip())
+    except json.JSONDecodeError as e:
+        print(f"    [AI Review Parse Error]: {e}")
+        return None
+
+    ch_list = review_data.get("chapters", [])
+    if len(ch_list) != 4 or not all("content" in c for c in ch_list):
+        print("    [AI Review Error] invalid chapter schema")
+        return None
+
+    for ch in ch_list:
+        ch["content"] = calibrate_chapter_text(ch["content"], ch.get("title", ""))
+    review_data["tool_id"] = tool["id"]
+    review_data["model_used"] = model
+    review_data["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    if not review_data.get("editorial_verdict_callout"):
+        review_data["editorial_verdict_callout"] = f"{tool_name} delivers focused developer ergonomics and solid architectural utility for modern engineering workflows."
+    return review_data
 
 
 def run_scraper():
@@ -856,14 +932,15 @@ def run_scraper():
     print(f"Editorial dossier database currently holds {len(editorial_reviews)} reviews.")
 
     # 2. Check AI Configuration
-    api_key = os.environ.get("AI_API_KEY", "").strip() or os.environ.get("OPENAI_API_KEY", "").strip()
+    api_key = get_ai_api_key()
     use_ai = bool(api_key)
     if use_ai:
-        api_base = os.environ.get("AI_API_BASE", "https://api.openai.com/v1")
-        model = os.environ.get("AI_MODEL", "google/gemini-3.5-flash-lite")
-        print(f"[AI Mode Active] Base: {api_base} | Model: {model} | RateLimit: 4.2s delay (15 RPM safe)")
+        print(
+            f"[AI Mode Active] Base: {get_ai_api_base()} | Model: {get_ai_model()} | "
+            f"RateLimit: {get_ai_rpm():g} RPM | Retries: 2 (429/5xx)"
+        )
     else:
-        print("[Rule-Based Mode] No AI_API_KEY detected. Using fast heuristic extraction.")
+        print("[Rule-Based Mode] No AI key detected. Using fast heuristic extraction.")
 
     # 3. Fetch from all sources
     all_raw = []
@@ -881,8 +958,8 @@ def run_scraper():
     fallback_count = 0
     
     for i, raw in enumerate(all_raw):
-        candidate_slug = slugify(raw["raw_name"])
-        prefix = f"[{i+1}/{len(all_raw)}] {raw.get('source')}: {raw.get('title')[:30]}"
+        candidate_slug = slugify(str(raw.get("raw_name") or raw.get("title") or ""))
+        prefix = f"[{i+1}/{len(all_raw)}] {raw.get('source')}: {str(raw.get('title') or '')[:30]}"
 
         # Optimization: Only reuse from DB if already enriched with deep key_features
         if candidate_slug in master_data and master_data[candidate_slug].get("key_features"):
@@ -900,47 +977,59 @@ def run_scraper():
         structured = None
         if use_ai:
             print(f"{prefix} -> Calling AI...")
-            structured = classify_and_structure_ai(raw)
+            try:
+                structured = classify_and_structure_ai(raw)
+            except Exception as e:
+                print(f"{prefix} -> [AI Classification Error] {type(e).__name__}: {e}")
+                structured = None
             if structured:
                 ai_enrichment_count += 1
-                # Enforce safe delay for Google AI Studio Free Tier (15 RPM = ~4.0s minimum)
-                time.sleep(4.2)
 
         if not structured:
-            structured = classify_and_structure_heuristic(raw)
+            try:
+                structured = classify_and_structure_heuristic(raw)
+            except Exception as e:
+                print(f"{prefix} -> [Heuristic Error] {type(e).__name__}: {e}; skipping item")
+                continue
             fallback_count += 1
             if not use_ai:
                 print(f"{prefix} -> Rule heuristic applied")
             else:
                 print(f"{prefix} -> AI failed/skipped, fallback applied")
-            
-        if not structured["id"] or structured["id"] in seen_slugs:
+
+        tool_id = structured.get("id")
+        if not tool_id or tool_id in seen_slugs:
             continue
-        if len(structured["name"]) < 2 or len(structured["summary"]) < 10:
+        if len(str(structured.get("name") or "")) < 2 or len(str(structured.get("summary") or "")) < 10:
             continue
             
         # Generate in-depth 4-chapter editorial dossier for newly ingested tool (guaranteeing 100% catalog coverage)
-        if structured["id"] not in editorial_reviews:
+        if tool_id not in editorial_reviews:
             review = None
-            if use_ai:
-                print(f"{prefix} -> Generating AI Editorial Dossier for {structured['name']}...")
-                review = generate_editorial_review_ai(structured)
-                if review:
-                    time.sleep(4.2)
-            if not review:
-                print(f"{prefix} -> Generating deterministic 4-chapter Editorial Dossier for {structured['name']}...")
-                review = generate_editorial_review_deterministic(structured)
+            try:
+                if use_ai:
+                    print(f"{prefix} -> Generating AI Editorial Dossier for {structured['name']}...")
+                    review = generate_editorial_review_ai(structured)
+                if not review:
+                    print(f"{prefix} -> Generating deterministic 4-chapter Editorial Dossier for {structured['name']}...")
+                    review = generate_editorial_review_deterministic(structured)
+            except Exception as e:
+                print(
+                    f"{prefix} -> [Editorial Error] {type(e).__name__}: {e}; "
+                    "continuing without dossier"
+                )
+                review = None
             
             if review:
-                editorial_reviews[structured["id"]] = review
+                editorial_reviews[tool_id] = review
                 structured["editorial_review"] = review
                 with open(EDITORIAL_REVIEWS_FILE, "w", encoding="utf-8") as rf:
                     json.dump(editorial_reviews, rf, indent=2, ensure_ascii=False)
                 print(f"{prefix} -> Editorial Dossier successfully saved!")
 
-        seen_slugs.add(structured["id"])
+        seen_slugs.add(tool_id)
         structured_tools.append(structured)
-        src = structured["source"]
+        src = structured.get("source", raw.get("source"))
         source_counts[src] = source_counts.get(src, 0) + 1
         
     print("\n" + "-" * 50)
