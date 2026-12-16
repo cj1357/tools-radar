@@ -49960,21 +49960,21 @@
     "generated_at": "2026-11-30T10:22:00.000000+00:00"
   },
   "patchwork": {
-    "article_title": "Patchwork Architecture: Native Zero-Docker Engineering Ticketing on Node.js, PostgreSQL, and MinIO",
+    "article_title": "Tickets by Oddbrick Architecture: Native Zero-Docker Engineering Ticketing on Node.js, PostgreSQL, and MinIO",
     "reading_time": "5 min read",
-    "editorial_verdict_callout": "Patchwork proves self-hosted engineering ticketing doesn't need heavy Docker stacks—delivering Ctrl+K Kanban speed natively on Windows and Linux under AGPL-3.0.",
+    "editorial_verdict_callout": "Tickets by Oddbrick proves self-hosted engineering ticketing doesn't need heavy Docker stacks—delivering Ctrl+K Kanban speed natively on Windows and Linux under AGPL-3.0.",
     "chapters": [
       {
         "id": "escaping-per-seat-and-docker-bloat",
         "number": "01",
         "title": "Escaping Per-Seat Rent and Mandatory Container Overhead",
-        "content": "Engineering teams seeking alternatives to Linear or Jira often hit two roadblocks: steep per-seat SaaS pricing or self-hosted clones requiring multi-container Docker Compose orchestration. Patchwork takes a refreshingly direct native path—running directly on Windows and Linux servers with zero Docker containers and zero seat limits under AGPL-3.0."
+        "content": "Engineering teams seeking alternatives to Linear or Jira often hit two roadblocks: steep per-seat SaaS pricing or self-hosted clones requiring multi-container Docker Compose orchestration. Tickets by Oddbrick takes a refreshingly direct native path—running directly on Windows and Linux servers with zero Docker containers and zero seat limits under AGPL-3.0."
       },
       {
         "id": "postgres-listen-notify-and-gin-search",
         "number": "02",
         "title": "System Stack: Node.js 20+, PostgreSQL LISTEN/NOTIFY, and MinIO",
-        "content": "Built in TypeScript on Node.js (>=20), PostgreSQL, and MinIO, Patchwork extracts maximum capability from minimal moving parts. Live Kanban board synchronization leverages PostgreSQL `LISTEN/NOTIFY` rather than external message brokers, full-text ticket search uses PostgreSQL GIN indexes, and file attachments route via MinIO presigned uploads alongside AES-256-GCM setup tokens and HMAC-SHA256 webhooks."
+        "content": "Built in TypeScript on Node.js (>=20), PostgreSQL, and MinIO, Tickets by Oddbrick extracts maximum capability from minimal moving parts. Live Kanban board synchronization leverages PostgreSQL `LISTEN/NOTIFY` rather than external message brokers, full-text ticket search uses PostgreSQL GIN indexes, and file attachments route via MinIO presigned uploads alongside AES-256-GCM setup tokens and HMAC-SHA256 webhooks."
       },
       {
         "id": "keyboard-first-kanban-ergonomics",
@@ -49986,7 +49986,7 @@
         "id": "operational-verdict-patchwork",
         "number": "04",
         "title": "Operational Verdict: Lean Self-Hosted Ticketing Worth Watching",
-        "content": "Although currently in beta (v0.8.1-beta) and requiring native Node.js, PostgreSQL, and MinIO setup, Patchwork's clean architecture and strict anti-bloat philosophy make it an appealing self-hosted contender against Linear and Jira."
+        "content": "Although currently in beta (v0.9.0-beta) and requiring native Node.js, PostgreSQL, and MinIO setup, Tickets by Oddbrick's clean architecture and strict anti-bloat philosophy make it an appealing self-hosted contender against Linear and Jira."
       }
     ],
     "tool_id": "patchwork",
@@ -52496,7 +52496,7 @@
         "id": "written-order-licensing-and-samples",
         "number": "03",
         "title": "Commercial Packaging: $39 Internal License, Samples, and Scope Limits",
-        "content": "Before ordering, engineers can inspect the free browser converter, preview image, sample report, and fictional sample ZIP on GitHub. The production Python 3.11+ release is licensed at $39 one-time for internal use by one organization via written email order (delivered as a SHA-256-verified ZIP), with separate MSP terms for client migrations. It explicitly scopes to count/skip/alias reconciliation rather than message-body integrity or live SMTP delivery."
+        "content": "Engineers can inspect the free browser converter, preview image, sample report, and fictional sample ZIP before buying. The full Python 3.11+ checker costs $39 one time for internal use by one organization. Fourthwall emails a link to download the ZIP after purchase. Buyers can request an invoice by email. Separate MSP terms apply to client migrations. The checker covers counts, skips, and aliases."
       },
       {
         "id": "operational-verdict-mailbox-checker",
