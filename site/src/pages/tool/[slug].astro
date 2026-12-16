@@ -270,6 +270,11 @@ const altPhrase = (tool as any).companion_to
 const priceValue = (tool.pricing_model === 'Paid' || tool.pricing_model === 'Usage-based')
   ? (tool.starting_price || (tool.id === 'fastrelease' ? '199' : '1'))
   : '0';
+const offer = tool.pricing_model === 'Contact for Pricing' ? undefined : {
+  '@type': 'Offer',
+  price: priceValue,
+  priceCurrency: 'USD'
+};
 
 // Structured FAQ dataset tailored for this tool (satisfies Google FAQPage Schema & kills thin content)
 const defaultFaqList = [
@@ -414,11 +419,7 @@ const jsonLd = isConciseProfile ? {
       "description": tool.summary,
       "applicationCategory": categoryInfo.name,
       "operatingSystem": "All",
-      "offers": {
-        "@type": "Offer",
-        "price": priceValue,
-        "priceCurrency": "USD"
-      },
+      "offers": offer,
       "url": tool.url
     },
     {
@@ -454,11 +455,7 @@ const jsonLd = isConciseProfile ? {
       "description": tool.summary,
       "applicationCategory": categoryInfo.name,
       "operatingSystem": "All",
-      "offers": {
-        "@type": "Offer",
-        "price": priceValue,
-        "priceCurrency": "USD"
-      },
+      "offers": offer,
       "url": tool.url,
       "aggregateRating": {
         "@type": "AggregateRating",
