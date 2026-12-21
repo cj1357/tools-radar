@@ -271,7 +271,8 @@ const altPhrase = (tool as any).companion_to
 const priceValue = (tool.pricing_model === 'Paid' || tool.pricing_model === 'Usage-based')
   ? (tool.starting_price || (tool.id === 'fastrelease' ? '199' : '1'))
   : '0';
-const offer = tool.pricing_model === 'Contact for Pricing' ? undefined : {
+const hasVariableRate = tool.pricing_model === 'Usage-based' && !tool.starting_price;
+const offer = tool.pricing_model === 'Contact for Pricing' || hasVariableRate ? undefined : {
   '@type': 'Offer',
   price: priceValue,
   priceCurrency: (tool as { price_currency?: string }).price_currency ?? 'USD'
