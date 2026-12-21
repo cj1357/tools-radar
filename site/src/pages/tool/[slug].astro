@@ -274,7 +274,7 @@ const priceValue = (tool.pricing_model === 'Paid' || tool.pricing_model === 'Usa
 const offer = tool.pricing_model === 'Contact for Pricing' ? undefined : {
   '@type': 'Offer',
   price: priceValue,
-  priceCurrency: 'USD'
+  priceCurrency: (tool as { price_currency?: string }).price_currency ?? 'USD'
 };
 
 // Structured FAQ dataset tailored for this tool (satisfies Google FAQPage Schema & kills thin content)
