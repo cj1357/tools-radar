@@ -29,7 +29,7 @@ const alternatives = allTools
   .filter(t => t.category === tool.category && t.id !== tool.id)
   .slice(0, 4);
 
-const iconUrl = getToolIcon(tool.url, tool.github_url);
+const iconUrl = getToolIcon(tool.url, tool.github_url, tool.iconUrl);
 const initial = tool.name.charAt(0);
 
 const knownFreeKeywords = [
@@ -1331,7 +1331,7 @@ const jsonLd = isConciseProfile ? {
 
       <div class="tools-grid">
         {alternatives.map(alt => {
-          const altIcon = getToolIcon(alt.url, alt.github_url);
+          const altIcon = getToolIcon(alt.url, alt.github_url, alt.iconUrl);
           const altInitial = alt.name.charAt(0);
 
           return (

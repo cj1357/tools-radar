@@ -24,8 +24,8 @@ const categoryInfo = categories.find(c => c.id === toolA.category) || {
   description: ""
 };
 
-const iconA = getToolIcon(toolA.url, toolA.github_url);
-const iconB = toolB ? getToolIcon(toolB.url, toolB.github_url) : null;
+const iconA = getToolIcon(toolA.url, toolA.github_url, toolA.iconUrl);
+const iconB = toolB ? getToolIcon(toolB.url, toolB.github_url, toolB.iconUrl) : null;
 
 const scoreA = toolA.signal_score || 95;
 const scoreB = toolB ? (toolB.signal_score || 90) : 88;

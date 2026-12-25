@@ -67,7 +67,7 @@ const searchIndex = allTools.map((t, index) => ({
   tags: t.tags || [],
   url: t.url || '',
   github_url: t.github_url || '',
-  iconUrl: getToolIcon(t.url, t.github_url),
+  iconUrl: getToolIcon(t.url, t.github_url, t.iconUrl),
   dateAdded: t.date_added || '',
   orderIndex: index,
   corpus: `${t.name} ${t.tagline} ${t.category} ${(t.tags || []).join(' ')} ${t.primary_alternative || ''}`.toLowerCase()
@@ -349,7 +349,7 @@ const jsonLd = {
     <!-- Tools Cards Grid -->
     <div class="tools-cards-grid" id="tools-container">
       {initialTools.map(tool => {
-        const iconUrl = getToolIcon(tool.url, tool.github_url);
+        const iconUrl = getToolIcon(tool.url, tool.github_url, tool.iconUrl);
         const initial = tool.name.charAt(0);
         const searchCorpus = `${tool.name} ${tool.tagline} ${tool.category} ${(tool.tags || []).join(" ")} ${tool.primary_alternative || ""}`.toLowerCase();
 

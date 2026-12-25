@@ -47,7 +47,7 @@ const { date, tools } = Astro.props;
 
   <div class="tools-grid">
     {tools.map(tool => {
-      const iconUrl = getToolIcon(tool.url, tool.github_url);
+      const iconUrl = getToolIcon(tool.url, tool.github_url, tool.iconUrl);
       const initial = tool.name.charAt(0);
 
       return (

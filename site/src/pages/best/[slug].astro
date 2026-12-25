@@ -140,7 +140,7 @@ const jsonLd = {
 
       <div class="ranked-items-stack">
         {rankedTools.map((tool, idx) => {
-          const icon = getToolIcon(tool.url, tool.github_url);
+          const icon = getToolIcon(tool.url, tool.github_url, tool.iconUrl);
           const initial = tool.name.charAt(0);
           const rankNum = idx + 1;
 
